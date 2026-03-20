@@ -1,11 +1,26 @@
-# 大创-工业互联网~
+# dachuang
 
-## Project introduction
+## Project Structure
+
+- **dachuang/**: alpha
+
+## Technologies
+
+- Vue.js
+- echarts
+- element-ui
+- vue
+- vue-axios
+- vue-grid-layout
+- vue-router
+- vuex
+- Spring Boot
+- MyBatis
+- MySQL
+
+## Getting Started
+
+```bash
+cd alpha && npm install && npm run serve
+cd beta && ./mvnw spring-boot:run
 ```
-一个类似metabase的，工业数据可视化平台。
-```
-
-
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
-
