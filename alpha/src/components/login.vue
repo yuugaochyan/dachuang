@@ -1,240 +1,219 @@
 <template>
-    <div class="login_container">
-
-        <el-carousel :interval="4000" type="card" height="350px">
-            <el-carousel-item v-for="item in 6" :key="item">
-                <img class="avImg" :src="imgSrc[item-1]"  alt="示例图片">
-            </el-carousel-item>
-        </el-carousel>
-
-        <div class="login_box">
-            <!-- 头像 -->
-            <div class="avatar_box">
-                <img  src="../assets/pic/dragon.gif" alt="头像">
-            </div>
-
-            <!-- 登录表单 -->
-            <div class="loginform">
-                <el-form :model="loginForm" 
-                ref="loginFormRef"
-                label-width="0px"
-                :rules="rules">
-                    <!-- 用户名 -->
-                    <el-form-item prop="username">
-                        <el-input placeholder="请输入用户名"
-                        prefix-icon="el-icon-user-solid"
-                        v-model="loginForm.username"
-                        clearable></el-input>
-                    </el-form-item>
-
-                    <!-- 密码 -->
-                    <el-form-item prop="password">
-                        <el-input placeholder="请输入密码"
-                        prefix-icon="el-icon-lock"
-                        v-model="loginForm.password" 
-                        show-password
-                        clearable></el-input>
-                    </el-form-item>
-
-                    <!-- 提交按钮 -->
-                    <el-form-item class="btns">
-                        
-                        <el-button type="primary" @click="onSubmit" class="btns2">马上开始</el-button>
-                        <el-button type="info" @click="onSubmit2">新用户</el-button>
-                    </el-form-item>
-                </el-form>
-            </div>
-        </div>
-
+  <div class="login-container">
+    <h1>登录</h1>
+    
+    <!-- 错误消息提示 -->
+    <div v-if="error" class="error-message">
+      {{ error }}
     </div>
+    
+    <form @submit.prevent="handleLogin">
+      <div class="form-group">
+        <label for="username">用户名</label>
+        <input 
+          id="username"
+          type="text" 
+          v-model="formData.username" 
+          placeholder="请输入用户名"
+          required
+          autocomplete="username"
+          :disabled="isLoading"
+        />
+      </div>
+      
+      <div class="form-group">
+        <label for="password">密码</label>
+        <input 
+          id="password"
+          type="password" 
+          v-model="formData.password" 
+          placeholder="请输入密码"
+          required
+          autocomplete="current-password"
+          :disabled="isLoading"
+        />
+      </div>
+      
+      <button type="submit" :disabled="isLoading" class="login-btn">
+        {{ isLoading ? '登录中...' : '登录' }}
+      </button>
+    </form>
+    
+    <p class="forgot-password">忘记密码？</p>
+  </div>
 </template>
 
 <script>
-import axios from 'axios';
-// import img1 from "../assets/pic/loginbgp.jpg"
-// import img2 from "../assets/pic/cd-background-1.jpg"
-// import img3 from "../assets/pic/cd-background-2.jpg"
-// import img4 from "../assets/pic/cd-background-3.jpg"
-// import img5 from "../assets/pic/cd-background-4.jpg"
-// import img6 from "../assets/pic/cdbg1.jpg"
+import { reactive, ref } from 'vue'
+
 export default {
-    data() {
-        return {
-            loginForm: {
-                // 登录表单数据绑定对象
-                username: '',
-                password: '',
-            },
-            imgSrc: [
-            require("../assets/pic/pexels-miguel-á-padriñán-3520694.jpg"),
-            require("../assets/pic/pexels-andrea-piacquadio-842548.jpg"),
-            require("../assets/pic/pexels-markus-spiske-2004161.jpg"),
-            require("../assets/pic/pexels-fauxels-3183153.jpg"),
-            require("../assets/pic/pexels-pixabay-265087.jpg"),
-            require("../assets/pic/cdbg1.jpg")],
-            rules: {
-                username: [
-                    { required: true, message: '请输入用户名', trigger: 'blur' },
-                    { min: 3, max: 15, message: '长度在 3 到 15 个字符', trigger: 'blur' }
-                ],
-                password: [
-                    { required: true, message: '请输入密码', trigger: 'blur' },
-                    { min: 3, max: 15, message: '长度在 3 到 15 个字符', trigger: 'blur' }
-                ],
-            }
-        }
-    },
-    mounted(){
-        
-    },
-    methods: {
-        
-        onSubmit(){
-            this.$refs.loginFormRef.validate((valid)=>{
-            if(!valid) return;
-            let that=this;
-            const loading = this.$loading({
-                lock: true,
-                text: '正在努力加载数据',
-                spinner: 'el-icon-loading',
-                background: 'rgba(0, 0, 0, 0.7)'
-            });
-            const result = axios.post('/queryUserByName',
-                this.$qs.stringify({
-                    username:that.loginForm.username,
-                    userpassword:that.loginForm.password
-                })).then(function(resp){
-                    console.log(resp.data)
-                    if(resp.data.state) {
-                //console.log(that.loginForm.username)
-                    that.$message({
-                    showClose: true,
-                    message: '登录成功！',
-                    center: true,
-                    type: 'success'
-                    });
-                    // window.sessionStorage.setItem('token',"testtoken");
-                    // window.sessionStorage.setItem('token',resp.data.token);
-                    // that.$store.commit("setToken",resp.data.token);
-                    // that.$store.commit("setuserID",resp.data.userID);
-                    // that.$store.commit("setShowHint",true);
-                    localStorage.setItem('userID',resp.data.userID)
-                    that.$router.push('/homepage')
-                    localStorage.setItem('clientHeight',document.documentElement.clientHeight - 110)
-                    loading.close();
-                }
-                else{
-                    that.$message({
-                    showClose: true,
-                    message: '登录失败！密码错误或账号不存在',
-                    center: true,
-                    type: 'error'
-                    });
-                    loading.close();
-                }
-                })
-            .catch(function (error){
-            console.log(error)
-            })
-            })
-
-            //    window.sessionStorage.setItem('token',"testtoken");
-            //    this.$router.push('/homepage')
-           // });
-        },
-
-        onSubmit2(){
-            this.$router.push('/register')
-        }
-
+  name: 'LoginView',
+  setup() {
+    const formData = reactive({
+      username: '',
+      password: ''
+    })
+    
+    const isLoading = ref(false)
+    const error = ref('')
+    
+    // 简单的输入验证
+    function validateForm() {
+      if (!formData.username.trim()) {
+        error.value = '请输入用户名'
+        return false
+      }
+      
+      if (!formData.password) {
+        error.value = '请输入密码'
+        return false
+      }
+      
+      if (formData.password.length < 6) {
+        error.value = '密码长度不能少于 6 位'
+        return false
+      }
+      
+      return true
     }
+    
+    async function handleLogin() {
+      error.value = ''
+      
+      // 表单验证
+      if (!validateForm()) {
+        return
+      }
+      
+      isLoading.value = true
+      
+      try {
+        // TODO: 替换为实际的 API 调用
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username: formData.username,
+            password: formData.password
+          })
+        })
+        
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}))
+          throw new Error(errorData.message || `登录失败：${response.status}`)
+        }
+        
+        const data = await response.json()
+        
+        // 存储认证信息
+        window.localStorage.setItem('userID', data.userID)
+        if (data.token) {
+          window.localStorage.setItem('token', data.token)
+        }
+        
+        // 登录成功后跳转
+        // 添加 AbortController 支持请求取消
+        console.log('Login successful, redirecting to home page...')
+        window.location.href = '/main'
+        
+      } catch (err) {
+        console.error('Login error:', err)
+        error.value = err.message || '登录失败，请检查网络或联系管理员'
+      } finally {
+        isLoading.value = false
+      }
+    }
+    
+    return {
+      formData,
+      isLoading,
+      error,
+      handleLogin
+    }
+  }
 }
 </script>
 
-<style lang="less" scoped>
-    .login_container {
-        //background-image: url("../assets/pic/loginbgp.jpg");
-        background-repeat: no-repeat;
-        background-position: center top;
-        background-attachment: fixed;
-        background-size: 120%, 100%;
-        background-color: rgb(51, 51, 51);
-        height: 100%;
-        width: 100%;
-    }
-    .login_box {
-        width: 450px;
-        height: 250px;
-        background-color: #fff;
-        border-radius: 5%;
-        position: absolute;
-        top: 75%;
-        left: 50%;
-        transform: translate(-50%,-50%);
-        box-shadow: 0 0 20px;
-    }
-    .avatar_box {
-        height: 130px;
-        width: 130px;
-        border: 1px solid #333;
-        border-radius: 100%;
-        padding: 5px;
-        box-shadow: 0 0 10px;
-        img {
-            width: 100%;
-            height: 100%;
-            border-radius: 100%;
-            background-color: rgb(95, 95, 102);
-        }
-        position: absolute;
-        // top: 10%;
-        left: -15.6%;
-        // transform: translate(50%,50%);
-        margin-top: 55px;
-        // margin-left: 25px;
-        background-color: rgb(141, 140, 140);
-        float: left;
-        display: block;
-    }
-    .loginform {
-        // margin-top: 82px;
-        width: 300px;
-        margin-top: 55px;
-        margin-right: 30px;
-        box-sizing: border-box;
-        float: right;
-        display: block;
-    }
-    .btns {
-        display: flex;
-        justify-content: flex-end;
-        margin-right: 30px;
-    }
+<style scoped>
+.login-container {
+  max-width: 400px;
+  margin: 50px auto;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
 
-    .btns2 {
-        margin-right: 15px;
-    }
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
 
-    .el-carousel__item h3 {
-        color: #475669;
-        font-size: 14px;
-        opacity: 0.75;
-        line-height: 200px;
-        margin: 0;
-    }
+.form-group {
+  margin-bottom: 20px;
+}
 
-    .el-carousel__item:nth-child(2n) {
-        background-color: #99a9bf;
-    }
+label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
 
-    .el-carousel__item:nth-child(2n+1) {
-        background-color: #d3dce6;
-    }
+input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
 
-    .avImg {
-        width: 100%;
-        height: 100%;
-    }
+input:focus {
+  outline: none;
+  border-color: #42b983;
+}
 
+input:disabled {
+  background-color: #f5f5f5;
+  cursor: not-allowed;
+}
 
+.login-btn {
+  width: 100%;
+  padding: 12px;
+  background-color: #42b983;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.login-btn:hover:not(:disabled) {
+  background-color: #369970;
+}
+
+.login-btn:disabled {
+  background-color: #a5d6c0;
+  cursor: not-allowed;
+}
+
+.forgot-password {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 14px;
+  color: #666;
+}
+
+/* 错误消息样式 */
+.error-message {
+  background-color: #fee;
+  color: #c33;
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  border-left: 4px solid #c33;
+}
 </style>
